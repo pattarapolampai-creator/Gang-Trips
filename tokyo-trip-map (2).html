@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tokyo Trip 25–29 Jul 2026 🗼 Final Plan</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E2430; --paper:#FAF9F6; --card:#FFFFFF; --line:#E8E4DC;
+    --d1:#D93829; --d2:#E8842C; --d3:#0E8A6D; --d4:#2D5FB8; --d5:#7B4FA6;
+    --muted:#7A7466;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Noto Sans Thai',system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+  header{padding:16px 18px 10px;background:var(--ink);color:#fff}
+  header h1{font-family:'Zen Maru Gothic','Noto Sans Thai',sans-serif;font-size:1.25rem;font-weight:900;letter-spacing:.02em}
+  header p{font-size:.78rem;opacity:.75;margin-top:2px;line-height:1.5}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:var(--ink);position:sticky;top:0;z-index:1001;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:2px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:999px;padding:7px 16px;font-family:inherit;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .15s}
+  .tab.active{background:#fff;color:var(--ink);border-color:#fff}
+  .tab .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  #map{height:50vh;min-height:330px;width:100%}
+  .panel{max-width:680px;margin:0 auto;padding:16px 14px 60px}
+  .day-title{font-family:'Zen Maru Gothic','Noto Sans Thai',sans-serif;font-weight:900;font-size:1.08rem;margin:6px 0 2px;display:flex;align-items:center;gap:8px}
+  .day-title .swatch{width:14px;height:14px;border-radius:4px;flex:0 0 14px}
+  .day-sub{font-size:.8rem;color:var(--muted);margin-bottom:14px;line-height:1.6}
+  .stop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:transform .12s, box-shadow .12s}
+  .stop:active{transform:scale(.985)}
+  .stop:hover{box-shadow:0 3px 12px rgba(30,36,48,.08)}
+  .stop .num{flex:0 0 30px;height:30px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9rem;margin-top:2px}
+  .stop .info{flex:1}
+  .stop .name{font-weight:700;font-size:.95rem}
+  .stop .time{font-size:.75rem;font-weight:700;color:var(--muted);letter-spacing:.03em}
+  .stop .note{font-size:.8rem;color:#4A5261;margin-top:3px;line-height:1.55}
+  .stop .fee{display:inline-block;background:#EEF4EE;color:#0E6B45;font-size:.7rem;font-weight:700;border-radius:6px;padding:1px 7px;margin-top:5px}
+  .stop .fee.free{background:#EDF2FA;color:#2D5FB8}
+  .transit{display:flex;align-items:flex-start;gap:12px;padding:8px 0 8px 15px;position:relative}
+  .transit::before{content:"";position:absolute;left:29px;top:0;bottom:0;width:3px;background:repeating-linear-gradient(to bottom,var(--seg,#B5B5AC) 0 6px,transparent 6px 11px)}
+  .transit .badges{flex:0 0 30px;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:1;padding-top:2px}
+  .badge{width:26px;height:26px;border-radius:50%;border:3px solid var(--bc,#888);background:#fff;color:var(--ink);font-size:.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;font-family:system-ui}
+  .badge.walk{border-color:#9A927F;font-size:.85rem}
+  .transit .tinfo{font-size:.78rem;color:#4A5261;line-height:1.55;padding:2px 0}
+  .transit .tinfo b{color:var(--ink)}
+  .transit .meta{color:var(--muted);font-size:.72rem}
+  .meal{display:flex;align-items:center;gap:10px;background:#FFF9EC;border:1px dashed #E4CD96;border-radius:12px;padding:9px 13px;font-size:.8rem;line-height:1.5;color:#6B5B2E;margin:8px 0 8px 0}
+  .meal .mi{font-size:1.05rem}
+  .rules{margin-top:14px;background:#FDF0EE;border:1px solid #F0CFC9;border-radius:14px;padding:13px 15px;font-size:.8rem;line-height:1.7}
+  .rules h3{font-size:.83rem;margin-bottom:5px;color:#A5372A}
+  .tips{margin-top:12px;background:#FFF7E8;border:1px solid #F2E2BC;border-radius:14px;padding:13px 15px;font-size:.8rem;line-height:1.7}
+  .tips h3{font-size:.83rem;margin-bottom:5px}
+  .cost{margin-top:12px;background:#EEF4EE;border:1px solid #CBE0CE;border-radius:14px;padding:13px 15px;font-size:.8rem;line-height:1.7}
+  .cost h3{font-size:.83rem;margin-bottom:5px;color:#0E6B45}
+  .leaflet-popup-content{font-family:'Noto Sans Thai',sans-serif;font-size:.83rem;line-height:1.55;margin:10px 14px}
+  .leaflet-popup-content b{font-size:.9rem}
+  .marker-pin{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .marker-pin span{transform:rotate(45deg);color:#fff;font-weight:800;font-size:.8rem;font-family:system-ui}
+  .hotel-pin{font-size:1.5rem;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+  @media(min-width:760px){ #map{height:56vh} header h1{font-size:1.5rem} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🗼 Tokyo Trip · 25–29 Jul 2026 (Final)</h1>
+  <p>2 คน · พัก Tosei Hotel Cocone Ueno · บินเข้า–ออก Narita · ใช้ Suica เป็นหลัก<br>แตะการ์ดสถานที่เพื่อซูมแผนที่ · ค่าใช้จ่ายที่แสดง = ต่อ 2 คน ยกเว้นระบุไว้</p>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+<div id="map"></div>
+<main class="panel" id="panel"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const HOTEL = {name:"Tosei Hotel Cocone Ueno (4 คืน · ฿11,000)", lat:35.7100, lng:139.7770,
+  note:"เดิน 1 นาทีจาก Metro Ueno ทางออก 3 · 4 นาทีจาก JR Ueno (Hirokoji) · 5 นาทีจาก Keisei Ueno"};
+
+const LN = {
+  G:["G","#FF9500"], H:["H","#B5B5AC"], JY:["JY","#80C241"], JC:["JC","#F15A22"],
+  JO:["JO","#1069B4"], A:["A","#EC6E65"], EN:["EN","#57A757"], KS:["KS","#1D50A2"],
+  TS:["TS","#0F6CB3"], TX:["🚕","#F2B705"], W:["🚶","#9A927F"]
+};
+
+const DAYS = [
+{
+  id:1, hex:"#D93829", label:"Day 1 · เสาร์ 25", depart:"ถึงโรงแรม ~10:45 · ฝากกระเป๋า (เช็คอินจริงบ่าย) · ออกเที่ยว ~11:10",
+  title:"Asakusa → Aquarium → Sumida Fireworks 🎆",
+  sub:"ลงเครื่อง 08:00 → ตม.+กระเป๋า+แลกตั๋ว Skyliner (08:00–09:30) → Skyliner เข้า Keisei Ueno (09:30–10:45) → ฝากกระเป๋าโรงแรม · วันนี้ล็อกเวลาเฉพาะ Aquarium กับพลุ ที่เหลือยืดหยุ่น",
+  stops:[
+    {name:"Sensō-ji + Kaminarimon + Nakamise", time:"11:30–12:30", lat:35.7148, lng:139.7967, fee:"ฟรี",
+     note:"ถ่ายรูปประตู Kaminarimon เดิน Nakamise ชิมของกิน · วันพลุคนแน่นกว่าปกติ ทำใจเรื่องคิวถ่ายรูป"},
+    {name:"Sumida Aquarium (Solamachi ชั้น 5–6)", time:"13:45–15:15", lat:35.7099, lng:139.8096, fee:"~¥2,500–2,700/คน · จองออนไลน์ล่วงหน้า",
+     note:"เสาร์เปิด 9:00–21:00 · โซนแมงกะพรุน+เพนกวินคือไฮไลต์ · บัตรแยกจาก Skytree ไม่ต้องซื้อตั๋วขึ้นหอ · แอร์เย็น = จุดพักหลบร้อนก่อนลุยพลุ · ⚠️ เข้าห้องน้ำที่ Solamachi ให้เรียบร้อยก่อนออก โซนพลุห้องน้ำหายากมาก"},
+    {name:"โซนชมพลุ Kuramae / Umaya Bridge", time:"เข้าพื้นที่ 16:00 · พลุ 19:00–20:30", lat:35.7031, lng:139.7928, fee:"ฟรี",
+     note:"ใช้เป็น 'โซนเป้าหมาย' ไม่ยึดจุดตายตัว เพราะมีปิดถนน+กำหนดทิศทางเดิน บางจุดห้ามนั่ง/หยุด · ซื้อน้ำ+เสบียง+เสื่อจากคอนบินิก่อนเข้าโซน · พลุ ~20,000 ลูกจาก 2 จุดยิง · จบงานรอคนบางลงก่อนค่อยขยับ (20:30–22:00+)"}
+  ],
+  transits:[
+    {badges:["G"], text:"<b>Ginza Line</b> Ueno → Asakusa (2 สถานี) · โรงแรมอยู่ติดทางออก 3 ของ Metro สะดวกมาก", meta:"~5 นาที · ¥360 (2 คน)"},
+    {badges:["W","TS"], text:"เดิน <b>Sumida River Walk</b> ~20–25 นาที ได้วิวแม่น้ำ <b>หรือ</b> Tobu Skytree Line 1 สถานี ขึ้น Solamachi ชั้น 5", meta:"เดินฟรี / รถไฟ ~3 นาที ¥300 (2 คน)"},
+    {badges:["W"], text:"เดินเลียบแม่น้ำลงใต้ฝั่ง Kuramae ระหว่างทางแวะคอนบินิซื้อเสบียง", meta:"~15–20 นาที · ถึงโซนก่อน 16:00"}
+  ],
+  back:{badges:["W","G"], text:"ขากลับ: รอฝูงชนบางลง เดินไปสถานี Asakusa → <b>Ginza Line</b> กลับ Ueno หรือเดินกลับทั้งเส้น ~30 นาที (เลี่ยงรถไฟแน่น)", meta:"¥360 (2 คน) · เผื่อเวลาเพิ่ม 15–20 นาที"},
+  meals:[["🍜","มื้อเที่ยง 12:30–13:20 — หาร้านย่าน Asakusa ตามหน้างาน · กฎ: คิวเกิน 25–30 นาทีเปลี่ยนร้านทันที ห้ามให้กระทบเวลา Aquarium"],["🍙","มื้อเย็น — เสบียงคอนบินิระหว่างรอพลุ หรือหาของกินแถว Ueno หลังกลับ"]],
+  rules:["ถึงโรงแรมหลัง 11:45 → ลด Nakamise เหลือ 30–40 นาที","ถึง Asakusa หลัง 12:30 → มื้อเที่ยงใช้ร้านคิวสั้น/ซื้อกลับ","ถึง Aquarium หลัง 14:30 → เที่ยว 60 นาทีพอ","🚫 ห้ามตัดช่วงเผื่อก่อนเข้าโซนพลุเด็ดขาด","☔ งานยกเลิกถ้าพายุ ประกาศ 08:00 วันงาน → ถ้ายกเลิก เที่ยว Asakusa ยามค่ำ+Skytree แทน"],
+  cost:"รถไฟในเมือง ¥700–1,100 · Aquarium ¥5,000–5,400 · รวม ~฿1,170–1,340 (ไม่รวม Skyliner ที่จ่ายในโปร ฿1,700 แล้ว)"
+},
+{
+  id:2, hex:"#E8842C", label:"Day 2 · อาทิตย์ 26", depart:"ออกจากโรงแรม 07:45 · เดินไป JR Ueno (ทางออก Hirokoji ~4 นาที)",
+  title:"Meiji Jingu → Harajuku → Shibuya → Shinjuku",
+  sub:"ออกโรงแรม 07:45 เดินไป JR Ueno · วันเดินเยอะ (~14 ชม.) ใช้กฎตัดเวลาอย่างเคร่งครัด · Takeshita วันอาทิตย์คนแน่นสุดของสัปดาห์",
+  stops:[
+    {name:"Meiji Jingu", time:"08:30–10:15", lat:35.6764, lng:139.6993, fee:"ฟรี (เปิด 5:00–18:20)",
+     note:"เข้าฝั่ง Harajuku เดินผ่านโทริอิใหญ่ ป่าสน ถังสาเก ถึงศาลเจ้าหลัก ~1.5 ชม. · ไม่แนะนำ Inner Garden (+¥500) จะเบียดเวลา Harajuku"},
+    {name:"Takeshita Street", time:"10:30–11:40", lat:35.6710, lng:139.7052, fee:"ฟรี",
+     note:"เครป ร้านแฟชั่นวัยรุ่น ของกระจุกกระจิก · เดินจากศาลเจ้าแค่ 5 นาที"},
+    {name:"Omotesando หรือ Cat Street (เลือก 1 เส้น)", time:"12:45–14:00", lat:35.6673, lng:139.7080, fee:"ฟรี",
+     note:"Omotesando = แฟชั่น+สถาปัตยกรรม ร่มไม้เยอะ · Cat Street = ร้านเล็ก คาเฟ่ เดินทะลุ Shibuya ได้เลย · ❗ห้ามเดินละเอียดทั้งสองเส้น จะกระทบ Shinjuku"},
+    {name:"Shibuya: Hachiko + Scramble Crossing + Center-gai", time:"14:00–16:30", lat:35.6591, lng:139.7005, fee:"ฟรี",
+     note:"เก็บเฉพาะจุดสำคัญ + ห้าง/ร้านหลักไม่เกิน 1–2 แห่ง (แอร์เย็นช่วงบ่ายพอดี) · Shibuya Sky ตัดออกจากแผนแล้ว"},
+    {name:"Disney Flagship Store Tokyo (Shinjuku)", time:"17:45–19:00", lat:35.6920, lng:139.7031, fee:"ฟรี (เปิด 10:00–21:00)",
+     note:"สาขาใหญ่สุดในญี่ปุ่น 3 ชั้น มีของ exclusive · เดิน ~3 นาทีจาก JR Shinjuku East Exit"}
+  ],
+  transits:[
+    {badges:["JY"], text:"<b>JR Yamanote Line</b> Ueno → Harajuku ตรง ไม่เปลี่ยนสาย", meta:"~30 นาที · ¥500–600 (2 คน)"},
+    {badges:["W"], text:"ออกจากศาลเจ้าฝั่ง Harajuku ข้ามถนนถึง Takeshita", meta:"~5 นาที"},
+    {badges:["W"], text:"เดินลงมาทาง Omotesando/Cat Street ต่อจากมื้อเที่ยง", meta:"เริ่มเดินหลังอาหาร"},
+    {badges:["W"], text:"เดินต่อเข้า Shibuya (เส้น Cat Street ทะลุถึงเลย)", meta:"~15–20 นาที"},
+    {badges:["JY"], text:"<b>JR</b> Shibuya → Shinjuku · ออกทาง <b>East Exit</b>", meta:"~5 นาที+เดิน · ¥300–400 (2 คน)"}
+  ],
+  back:{badges:["JY"], text:"ขากลับ: <b>JR Yamanote Line</b> Shinjuku → Ueno (21:00–21:30)", meta:"~30 นาที · ¥500–600 (2 คน)"},
+  meals:[["🍜","มื้อเที่ยง 11:45–12:45 — หาร้านย่าน Harajuku/Omotesando ตามหน้างาน"],["🥢","มื้อเย็น 19:15–20:45 — หาร้านโซน Shinjuku East Exit หลังออกจาก Disney Store (โซนนี้ร้านหนาแน่นมาก เดินเลือกได้เลย) · ถ้าหิวก่อน มีตัวเลือกกินเร็วที่ Shibuya 16:30–17:15 แล้วเย็นกินเบาๆ"]],
+  rules:["ออกจาก Harajuku ไม่เกิน 14:00","ออกจาก Shibuya ไม่เกิน 17:30","ช้อป Shibuya เพลิน → ข้ามของว่าง ไปกินมื้อหลักที่ Shinjuku เลย","เหนื่อยมาก → ตัดเดินเล่น Kabukicho แต่ไม่ตัด Disney Store"],
+  cost:"JR รวม ¥1,300–1,500 · ค่าเข้าฟรีทั้งวัน · รวม ~฿270–310"
+},
+{
+  id:3, hex:"#0E8A6D", label:"Day 3 · จันทร์ 27", depart:"ออกจากโรงแรม 08:45 · เข้า Metro Ueno ทางออก 3 (ติดโรงแรม 1 นาที)",
+  title:"teamLab Borderless → Zojo-ji/Tokyo Tower → Ginza",
+  sub:"ออกโรงแรม 08:45 · วันสมดุลสุด indoor เยอะ เหมาะหลังสองวันแรกที่หนัก · outdoor ช่วงเดียวคือ Zojo-ji ตอนแดดแรง เตรียมร่ม/น้ำ",
+  stops:[
+    {name:"teamLab Borderless @ Azabudai Hills", time:"09:30–12:00", lat:35.6621, lng:139.7433, fee:"¥3,600–5,600/คน (dynamic) · จองรอบ 9:30",
+     note:"เปิด 8:30–21:00 · จาก Kamiyacho Exit 5 เดิน ~2 นาทีผ่านทางใต้ดิน · ⚠️ ออกแล้วเข้าใหม่ไม่ได้ · ซื้อเว็บทางการเปลี่ยนวัน/รอบได้สูงสุด 3 ครั้ง แต่ยกเลิกไม่ได้ · ใส่เสื้อสีอ่อนถ่ายรูปสวย ห้องกระจกแนะนำกางเกง/กระโปรงยาว"},
+    {name:"Zojo-ji + จุดถ่ายรูป Tokyo Tower", time:"13:30–14:30", lat:35.6575, lng:139.7481, fee:"ฟรี (ไม่ขึ้นหอ)",
+     note:"มุมเด็ด: ลานหน้าวัด+ทางเข้า จัดเฟรมวัดโบราณคู่ทาวเวอร์ · ไม่ต้องซื้อตั๋วขึ้น Tokyo Tower · ถึงช้ากว่า 14:30 → อยู่ 30–40 นาทีพอ"},
+    {name:"Itoya Ginza (เครื่องเขียน 12 ชั้น)", time:"15:15–16:45", lat:35.6721, lng:139.7671, fee:"ฟรี",
+     note:"ให้เวลา 60–90 นาที ของฝากสาย stationery ดีมาก · เริ่ม Ginza จากฝั่งนี้แล้วไล่ลงใต้"},
+    {name:"Ginza 4-chome / Wako / Chuo-dori", time:"16:45–18:00", lat:35.6717, lng:139.7648, fee:"ฟรี",
+     note:"ถ่ายรูปแยกกินซ่า+ตึก Wako นาฬิกาโบราณ · เสาร์-อาทิตย์ถนนปิดเป็น walking street แต่วันจันทร์รถวิ่งปกติ เดินฟุตบาท"},
+    {name:"GINZA SIX → UNIQLO Ginza", time:"18:00–20:00", lat:35.6698, lng:139.7642, fee:"ฟรี",
+     note:"GINZA SIX มี rooftop garden ฟรี (ถ้าฟ้าเปิด) เลือกดูเฉพาะชั้นที่สนใจ · ปิดท้าย UNIQLO flagship 12 ชั้น (เปิดถึง ~21:00 ยืด-หดเวลาง่ายสุด)"}
+  ],
+  transits:[
+    {badges:["H"], text:"<b>Hibiya Line</b> Ueno → Kamiyacho ตรง ไม่เปลี่ยนสาย → Exit 5", meta:"~25 นาที · ¥500 (2 คน)"},
+    {badges:["W","TX"], text:"เดิน ~18–20 นาที เส้นทางไม่ซับซ้อน <b>หรือ</b> แท็กซี่ 5–10 นาทีถ้าร้อนจัด/ฝน/เหนื่อย (คุ้มมากตอน 35°C+)", meta:"เดินฟรี / แท็กซี่ ~¥1,000–1,500"},
+    {badges:["W","A"], text:"เดินไป Daimon Station → <b>Toei Asakusa Line</b> → Higashi-Ginza โผล่ฝั่ง Itoya พอดี", meta:"~30–45 นาทีรวมเดิน · ¥360 (2 คน)"},
+    {badges:["W"], text:"เดินไล่ลง Chuo-dori", meta:"~5 นาที"},
+    {badges:["W"], text:"เดินต่อในย่าน Ginza", meta:"~5 นาที"}
+  ],
+  back:{badges:["G"], text:"ขากลับ: มื้อเย็นเสร็จ → <b>Ginza Line</b> Ginza → Ueno ตรงถึงหน้าโรงแรม", meta:"~15 นาที · ¥400 (2 คน)"},
+  meals:[["🍱","มื้อเที่ยง 12:00–13:00 — ใน Azabudai Hills มีร้านเยอะ (ถ้าออก teamLab ช้ากว่า 12:45 → กินแบบเร็ว)"],["🍣","มื้อเย็นหลัง 20:00 — หาร้านย่าน Ginza ก่อนขึ้นรถไฟกลับ"]],
+  rules:["ออก teamLab ช้ากว่า 12:45 → มื้อเที่ยงแบบเร็ว","ถึง Zojo-ji หลัง 14:30 → อยู่ 30–40 นาที","Ginza เริ่มหลัง 16:30 → ตัด GINZA SIX บางชั้น เก็บ Itoya + UNIQLO"],
+  cost:"รถไฟ ¥1,200–1,500 · teamLab ¥7,200–11,200 · (แท็กซี่ +¥1,000–1,500 ถ้าใช้) · รวม ~฿1,730–2,930"
+},
+{
+  id:4, hex:"#2D5FB8", label:"Day 4 · อังคาร 28", depart:"ออกจากโรงแรม 07:15 · เดินไป JR Ueno · เช็คเส้นทางในแอปเช้าวันจริง",
+  title:"Kamakura เต็มวัน 🌊 พระใหญ่ → Slam Dunk → Sunset",
+  sub:"ออกโรงแรม 07:15 · วันเหนื่อยสุดแต่ต่างจากโตเกียวที่สุด · ไม่ข้ามเกาะ Enoshima · 💴 เตรียมเงินสด+เหรียญ (วัดรับแต่เงินสด) · sunset 18:48 แสงโพล้เพล้ถึง ~19:17",
+  stops:[
+    {name:"Tsurugaoka Hachimangu", time:"08:45–10:00", lat:35.3258, lng:139.5565, fee:"ฟรี",
+     note:"ศาลเจ้าใหญ่สุดของ Kamakura ไปเช้าหลบคน · ออกจาก Kamakura East Exit เดิน ~10 นาทีผ่านถนน Wakamiya Oji"},
+    {name:"Komachi Street", time:"10:00–11:00", lat:35.3211, lng:139.5531, fee:"ฟรี",
+     note:"ถนนของกิน+ของฝาก เดินย้อนกลับทางสถานี ร้านเริ่มเปิดครบช่วง 10:00 · ⏱️ ห้ามเกิน 1 ชม. เพราะไฮไลต์จริงอยู่ฝั่ง Hase"},
+    {name:"พระใหญ่ Kotoku-in (Daibutsu)", time:"11:20–12:00", lat:35.3169, lng:139.5358, fee:"¥300/คน เงินสดเท่านั้น · เข้าในองค์พระ +¥50 เหรียญ",
+     note:"เปิด 8:00–17:30 (เม.ย.–ก.ย.) · พระอมิตาภะสัมฤทธิ์ 11.3 ม. อายุ ~770 ปี กลางแจ้ง · จาก Hase Station เดิน ~7 นาที · ถ้าคิวเข้าในองค์พระยาว ไม่ต้องเข้าก็ได้"},
+    {name:"Hasedera", time:"12:05–13:15", lat:35.3126, lng:139.5333, fee:"¥400/คน (Suica ได้) · โชว์ Noriorikun รับส่วนลด",
+     note:"เดินจากพระใหญ่ ~5–10 นาที · เน้น: วิหารเจ้าแม่กวนอิม 11 เศียร (ไม้ใหญ่สุดในญี่ปุ่น 9.18 ม.) + จุดชมเมือง/ทะเล + ถ้ำ Benten-kutsu ถ้าคิวไม่ยาว · มีบันไดเยอะ รองเท้าสบายๆ · Kannon Museum +¥300 ไม่บังคับ"},
+    {name:"Slam Dunk Crossing (Kamakurakōkōmae)", time:"14:20–15:35", lat:35.3067, lng:139.5013, fee:"ฟรี",
+     note:"ทางข้ามรถไฟฉากเปิดเรื่อง Slam Dunk วิวทะเล+Enoden · รถไฟผ่านทุก ~14 นาที เผื่อรอ 30–45 นาที · ⚠️ ยืนบนทางเท้าเท่านั้น ห้ามลงถนน/เข้าเขตราง ทำตามเจ้าหน้าที่ · ☀️ จุดนี้ไม่มีร่มเงา แดดแรงสุดของวัน — ร่ม+หมวก+น้ำพร้อม"},
+    {name:"Shichirigahama: คาเฟ่ + Sunset", time:"15:50–18:48", lat:35.3055, lng:139.5085, fee:"ฟรี",
+     note:"นั่งคาเฟ่ริมทะเลพักยาว (15:50–17:30) แล้วออกมาเลือกจุดชม sunset ตั้งแต่ 17:30–17:45 · เห็นชายฝั่ง+เกาะ Enoshima โดยไม่ต้องข้ามเกาะ · ตกดิน 18:48"}
+  ],
+  transits:[
+    {badges:["JO"], text:"<b>JR</b> Ueno → Kamakura เปลี่ยนขบวนที่ Tokyo หรือ Ofuna (เช็คเส้นทางเช้าวันจริงในแอป) · ไม่ต้องซื้อ JR Pass ใช้ Suica แตะปกติ", meta:"~70–85 นาที · ¥2,000–2,300 (2 คน)"},
+    {badges:["W"], text:"เดินย้อนกลับทางสถานีผ่าน Komachi", meta:"~10 นาที"},
+    {badges:["EN"], text:"ซื้อ <b>Enoden Noriorikun 1-Day Pass ¥800/คน</b> ที่ตู้/มือถือ (ขึ้นลงไม่จำกัด+ส่วนลดร้านค้า) → Kamakura → <b>Hase</b> แล้วเดิน 7 นาที", meta:"Enoden ~5 นาที · Pass ¥1,600 (2 คน)"},
+    {badges:["W"], text:"เดินลงเขาจากพระใหญ่ไป Hasedera", meta:"~5–10 นาที"},
+    {badges:["W","EN"], text:"มื้อเที่ยงแถว Hase เสร็จ → <b>Enoden</b> Hase → Kamakurakōkōmae วิ่งเลียบทะเล นั่งฝั่งซ้ายวิวสวย", meta:"~15 นาที · ใช้ Pass"},
+    {badges:["EN"], text:"<b>Enoden</b> ย้อน 1 สถานี → Shichirigahama", meta:"~3 นาที · ใช้ Pass"}
+  ],
+  back:{badges:["EN","JO"], text:"ขากลับ: <b>Enoden</b> Shichirigahama → Fujisawa (ใช้ Pass) → <b>JR</b> Fujisawa → Ueno ถึงโรงแรม ~21:15", meta:"Enoden ~25 นาที + JR ~75–90 นาที · JR ¥2,000–2,300 (2 คน)"},
+  meals:[["🐟","มื้อเที่ยง 13:15–14:15 — แถวสถานี Hase มีร้านชิราสึด้ง (ปลาข้าวสารท้องถิ่น) เรียงหลายร้าน เดินดูคิวเลือกหน้างาน"],["🍵","คาเฟ่ริมทะเล Shichirigahama ช่วง 15:50–17:30 นั่งพักยาวก่อน sunset"],["🍜","มื้อเย็น — เบาๆ แถว Fujisawa ก่อนขึ้น JR หรือกลับมากินแถว Ueno"]],
+  rules:["ออก Komachi ≤11:00 · ออก Hasedera ≤13:30 · ออกจุด Slam Dunk ≤15:45 · ถึง Shichirigahama ≤16:15","☀️ ตัวเลือกหนีแดด: สลับเป็น คาเฟ่ก่อน (14:50–16:15) → Slam Dunk (16:15–17:00 แสงเฉียงถ่ายสวยกว่า) → กลับมารอ sunset · Pass ขึ้นลงฟรีอยู่แล้ว","☔ ฝนเล็กน้อย: เที่ยวตามแผน ลดเวลาหาด · ฝนหนัก/ลมแรง: หลัง Hasedera ตัด Slam Dunk+sunset กลับ Ueno · เมฆมาก: ไปทะเลได้แต่ไม่ต้องรอถึง 18:48"],
+  cost:"JR ไป-กลับ ¥4,000–4,600 · Enoden Pass ¥1,600 · พระใหญ่ ¥600 · Hasedera ¥800 · รวม ~฿1,440–1,570"
+},
+{
+  id:5, hex:"#7B4FA6", label:"Day 5 · พุธ 29", depart:"ออกจากโรงแรม 07:30 · วันสุดท้าย ทุกอย่างจบใน Ueno",
+  title:"Nezu Shrine → Ueno → บินกลับ ✈️ 17:00",
+  sub:"วันเบา รักษาเวลา ไม่เพิ่มสถานที่ข้ามเมือง · เช็คเอาท์แล้วยังฝากกระเป๋าที่โรงแรมได้",
+  stops:[
+    {name:"Nezu Shrine", time:"08:00–09:15", lat:35.7201, lng:139.7608, fee:"ฟรี (เปิดตั้งแต่ 6:00)",
+     note:"อุโมงค์เสาโทริอิแดงมินิ Fushimi Inari เงียบสงบ แสงเช้าถ่ายรูปสวย · เดินจากโรงแรมผ่าน Shinobazu Pond (สระบัว) ~30 นาที เส้นสวย"},
+    {name:"Ameyoko / Ueno Park + เก็บกระเป๋า", time:"09:45–12:25", lat:35.7106, lng:139.7746, fee:"ฟรี",
+     note:"กลับโรงแรม 09:45 อาบน้ำ เก็บของ เช็คเอาท์ 10:30 → เดิน Ameyoko ซื้อของฝากรอบสุดท้าย หรือ Ueno Park ชิลๆ → 12:25 กลับไปรับกระเป๋า"},
+    {name:"Keisei Ueno → Narita Airport", time:"ขึ้น Skyliner ~13:00 · ถึง 13:45", lat:35.7112, lng:139.7745, fee:"รวมในโปร ฿1,700 แล้ว",
+     note:"เดินจากโรงแรม ~5 นาที · Skyliner ที่นั่งระบุหมด มีที่วางกระเป๋าใหญ่ วิ่ง ~3 ขบวน/ชม. · ⚠️ เป้าคือขบวน ~13:00 ไม่ใช่หลัง 13:30 เพื่อเผื่อเช็คอิน+ตม.+เดินไปเกต 3 ชม.ก่อนไฟลท์ 17:00"}
+  ],
+  transits:[
+    {badges:["W"], text:"เดินผ่าน <b>Shinobazu Pond</b> ใน Ueno Park ไป Nezu (เช้ายังไม่ร้อน)", meta:"~30 นาที · ฟรี"},
+    {badges:["W"], text:"เดินกลับโรงแรมเส้นเดิม หรืออ้อมย่าน Yanaka เมืองเก่า", meta:"~30 นาที"},
+    {badges:["KS"], text:"<b>Keisei Skyliner</b> → Narita ตรง (จองที่นั่งขากลับล่วงหน้าแล้ว)", meta:"~41–45 นาที"}
+  ],
+  back:null,
+  meals:[["🍜","มื้อเที่ยงเร็ว 11:30–12:10 — แถว Ameyoko/สถานี Ueno มีให้เลือกเยอะ กินเสร็จค่อยรับกระเป๋า"]],
+  rules:["วันนี้ห้ามเพิ่มสถานที่ · ทุกอย่างจบใน Ueno","ถ้าเช้าฝนตก → ข้าม Nezu นอนต่อ แล้วเริ่มที่ Ameyoko เลย"],
+  cost:"เดินทางฟรีทั้งวัน (เดิน+Skyliner รวมในโปรแล้ว) · ¥0–500 เผื่อเบ็ดเตล็ด"
+}
+];
+
+// ---------- MAP ----------
+const map = L.map('map',{zoomControl:true}).setView([35.55,139.65],10);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
+  attribution:'&copy; OpenStreetMap &copy; CARTO', maxZoom:19
+}).addTo(map);
+
+const hotelIcon = L.divIcon({className:'', html:'<div class="hotel-pin">🏨</div>', iconSize:[26,26], iconAnchor:[13,24]});
+L.marker([HOTEL.lat,HOTEL.lng],{icon:hotelIcon,zIndexOffset:500}).addTo(map)
+ .bindPopup(`<b>${HOTEL.name}</b><br>${HOTEL.note}`);
+
+let layers=[], markerRefs={};
+function pinIcon(hex,num){
+  return L.divIcon({className:'', html:`<div class="marker-pin" style="background:${hex}"><span>${num}</span></div>`, iconSize:[30,30], iconAnchor:[15,28], popupAnchor:[0,-26]});
+}
+function clearLayers(){ layers.forEach(l=>map.removeLayer(l)); layers=[]; markerRefs={}; }
+
+function showDay(day){
+  clearLayers();
+  const pts=[[HOTEL.lat,HOTEL.lng]];
+  day.stops.forEach((s,i)=>{
+    const m=L.marker([s.lat,s.lng],{icon:pinIcon(day.hex,i+1)}).addTo(map)
+      .bindPopup(`<b>${i+1}. ${s.name}</b><br>🕐 ${s.time}<br>💴 ${s.fee}<br>${s.note}`);
+    layers.push(m); markerRefs[day.id+'-'+i]=m; pts.push([s.lat,s.lng]);
+  });
+  const route=L.polyline(pts,{color:day.hex,weight:4,opacity:.75,dashArray:'8 8'}).addTo(map);
+  layers.push(route);
+  const b = day.id===4 ? L.latLngBounds(pts.slice(1)) : L.latLngBounds(pts);
+  map.fitBounds(b,{padding:[36,36]});
+}
+
+function showAll(){
+  clearLayers();
+  const pts=[[HOTEL.lat,HOTEL.lng]];
+  DAYS.forEach(day=>{
+    day.stops.forEach((s,i)=>{
+      const m=L.marker([s.lat,s.lng],{icon:pinIcon(day.hex,i+1)}).addTo(map)
+        .bindPopup(`<b>${day.label}</b><br><b>${i+1}. ${s.name}</b><br>🕐 ${s.time}`);
+      layers.push(m); pts.push([s.lat,s.lng]);
+    });
+  });
+  map.fitBounds(L.latLngBounds(pts),{padding:[30,30]});
+}
+
+// ---------- UI ----------
+const tabsEl=document.getElementById('tabs');
+const panelEl=document.getElementById('panel');
+
+function badgeHTML(keys){
+  return keys.map(k=>{
+    const [label,color]=LN[k];
+    return `<div class="badge ${k==='W'?'walk':''}" style="--bc:${color}">${label}</div>`;
+  }).join('');
+}
+
+function renderPanel(day){
+  let html=`<div class="day-title"><span class="swatch" style="background:${day.hex}"></span>${day.label} — ${day.title}</div>
+  <div class="day-sub">${day.sub}</div>`;
+  // การ์ด 0 = โรงแรม (จุดเริ่มต้นทุกวัน)
+  html+=`<div class="stop" onclick="focusHotel()">
+    <div class="num" style="background:#1E2430">0</div>
+    <div class="info"><div class="time">จุดเริ่มต้น</div><div class="name">🏨 ${HOTEL.name}</div><div class="note">${day.depart||''}</div></div>
+  </div>`;
+  day.stops.forEach((s,i)=>{
+    const t=day.transits[i]; // เส้นทางจากการ์ดก่อนหน้า (i=0 คือ โรงแรม→จุดที่ 1)
+    if(t) html+=`<div class="transit" style="--seg:${day.hex}"><div class="badges">${badgeHTML(t.badges)}</div>
+      <div class="tinfo">${t.text}<div class="meta">${t.meta}</div></div></div>`;
+    html+=`<div class="stop" onclick="focusStop(${day.id},${i})">
+      <div class="num" style="background:${day.hex}">${i+1}</div>
+      <div class="info"><div class="time">${s.time}</div><div class="name">${s.name}</div><div class="note">${s.note}</div>
+      <span class="fee ${s.fee.includes('ฟรี')?'free':''}">💴 ${s.fee}</span></div>
+    </div>`;
+  });
+  if(day.back){
+    html+=`<div class="transit" style="--seg:${day.hex}"><div class="badges">${badgeHTML(day.back.badges)}</div>
+      <div class="tinfo">${day.back.text}<div class="meta">${day.back.meta}</div></div></div>`;
+    html+=`<div class="stop" onclick="focusHotel()">
+      <div class="num" style="background:#1E2430">🏁</div>
+      <div class="info"><div class="name">🏨 กลับถึงโรงแรม</div></div>
+    </div>`;
+  }
+  if(day.meals) day.meals.forEach(m=>{ html+=`<div class="meal"><span class="mi">${m[0]}</span><span>${m[1]}</span></div>`; });
+  if(day.rules) html+=`<div class="rules"><h3>⏱️ จุดตัดเวลา & แผนสำรอง</h3>${day.rules.map(r=>'• '+r).join('<br>')}</div>`;
+  if(day.cost) html+=`<div class="cost"><h3>💰 ค่าใช้จ่ายวันนี้ (2 คน ไม่รวมอาหาร)</h3>${day.cost}</div>`;
+  panelEl.innerHTML=html;
+}
+
+function renderAllPanel(){
+  let html=`<div class="day-title">🗾 ภาพรวมทั้งทริป</div>
+  <div class="day-sub">แตะแท็บแต่ละวันเพื่อดูเส้นทาง เวลา ค่าใช้จ่าย จุดตัด และแผนสำรอง · หมุดสีตามวัน · 🏨 = Tosei Cocone Ueno</div>`;
+  DAYS.forEach(day=>{
+    html+=`<div class="stop" onclick="selectTab(${day.id})">
+      <div class="num" style="background:${day.hex}">${day.id}</div>
+      <div class="info"><div class="name">${day.label}</div><div class="note">${day.title} · ${day.stops.length} จุดหมาย</div></div>
+    </div><div style="height:8px"></div>`;
+  });
+  html+=`<div class="tips"><h3>📌 เช็คลิสต์จอง (เรียงตามความเร่ง)</h3>
+  ① <b>teamLab Borderless</b> — 27 ก.ค. รอบ 09:30 (เสี่ยงเต็มสุด+dynamic pricing จองเว็บทางการเปลี่ยนรอบได้ 3 ครั้ง)<br>
+  ② <b>Sumida Aquarium</b> — 25 ก.ค. ซื้อออนไลน์ (วันพลุ โซน Skytree แน่นกว่าปกติ)<br>
+  ③ <b>Skyliner ไป–กลับ</b> — เปิดขายล่วงหน้า ~30 วัน ที่นั่งระบุหมด (โปร ฿1,700/2คน จ่ายแล้ว — เช็คจุดแลกตั๋ว)<br>
+  ไม่ต้องจอง: วัดทุกแห่ง · Enoden Pass (ซื้อวันจริง) · Disney Store · Ginza</div>
+  <div class="tips"><h3>🎒 เตรียมของ</h3>
+  Suica ในมือถือ (เติมเงินผ่าน Apple Pay ได้) · เงินสด+เหรียญสำหรับ Kamakura (วัดรับแต่เงินสด) · ร่ม/หมวก/พัดพกพา · ครีมกันแดด · ผ้าเย็น · รองเท้าเดินสบาย · eSIM · ประกันเดินทาง · เสื้อสีอ่อนวัน teamLab · เสื่อปิกนิกเล็ก (คอนบินิมีขาย ซื้อวันพลุ)</div>
+  <div class="cost"><h3>💰 งบรวมทั้งทริป 2 คน (ไม่รวมอาหาร/ของฝาก)</h3>
+  จ่ายแล้ว: เครื่องบิน ฿32,000 + โรงแรม 4 คืน ฿11,000 + Skyliner ฿1,700 = <b>฿44,700</b><br>
+  เดินทางในเมือง+Kamakura: ¥8,800–10,800 ≈ ฿1,810–2,225<br>
+  ค่าเข้าสถานที่: ¥13,600–18,000 ≈ ฿2,800–3,700<br>
+  <b>รวมทั้งหมด ≈ ฿49,300–50,700 · งบเผื่อแนะนำ ฿51,500–52,500 (เฉลี่ย ~฿25,800–26,300/คน)</b><br>
+  <span style="color:var(--muted);font-size:.73rem">อัตราคำนวณ ¥100 ≈ ฿21 (เผื่อค่าธรรมเนียมแล้ว) · ยังไม่รวม ประกัน/eSIM/เดินทางในไทย/ค่าแลกเงิน</span></div>
+  <div class="tips"><h3>💳 วิธีจ่ายค่าเดินทาง</h3>
+  <b>หลัก: Suica บนมือถือ</b> — iPhone โหลดแอป "Welcome Suica Mobile" (ตั้งค่าก่อนบินได้ ใช้ 180 วัน ไม่ต้องมี Apple ID ญี่ปุ่น) · Android ที่ซื้อนอกญี่ปุ่นใช้ไม่ได้ → ซื้อการ์ด Welcome Suica ที่เคาน์เตอร์ Narita วันแรกแทน<br>
+  <b>เติมเงิน:</b> ผ่านแอปใช้ Mastercard/Amex (⚠️ Visa ต่างประเทศมักถูกปฏิเสธ) หรือเติมเงินสดที่ตู้สถานี/คอนบินิ ("Suica charge") · โหลดเริ่มต้น ¥3,000–5,000/คน<br>
+  <b>จ่ายด้วย Suica ไม่ได้:</b> Skyliner (แลกตั๋วตามโปร) · teamLab+Aquarium (จ่ายตอนจองออนไลน์) · Enoden Pass (ซื้อแยกที่ตู้) · พระใหญ่ ¥300+¥50 (เงินสด/เหรียญเท่านั้น)<br>
+  <b>เงินสดสำรอง:</b> ~¥10,000–15,000 เผื่อ Day 4 Kamakura และร้านเล็กๆ</div>
+  <div class="tips"><h3>🌡️ หน้าร้อนปลาย ก.ค. (33–36°C ชื้นสูง)</h3>
+  จังหวะของแผน: outdoor เช้า–เย็น หลบ indoor ช่วง 13:00–16:00 เกือบทุกวัน · ดื่มน้ำบ่อยๆ ตู้กดมีทุกมุมถนน · วันพลุ (ยืนรอ 4.5 ชม.) กับวัน Kamakura (Slam Dunk ไม่มีร่มเงา) คือสองจุดที่ต้องระวังฮีทสโตรกที่สุด · ตั้งแจ้งเตือนเช็คพยากรณ์ Kamakura + สถานะงานพลุ 3 วันก่อนเดินทาง</div>`;
+  panelEl.innerHTML=html;
+}
+
+window.focusHotel=function(){
+  map.flyTo([HOTEL.lat,HOTEL.lng],15,{duration:.6});
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+window.focusStop=function(dayId,idx){
+  const m=markerRefs[dayId+'-'+idx];
+  if(m){ map.flyTo(m.getLatLng(),14,{duration:.6}); m.openPopup(); window.scrollTo({top:0,behavior:'smooth'}); }
+};
+
+window.selectTab=function(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.id==String(id)));
+  if(id==='all'){ showAll(); renderAllPanel(); }
+  else{ const day=DAYS.find(d=>d.id===id); showDay(day); renderPanel(day); }
+};
+
+let tabsHTML=`<button class="tab" data-id="all" onclick="selectTab('all')">ทั้งหมด</button>`;
+DAYS.forEach(d=>{
+  tabsHTML+=`<button class="tab" data-id="${d.id}" onclick="selectTab(${d.id})"><span class="dot" style="background:${d.hex}"></span>Day ${d.id}</button>`;
+});
+tabsEl.innerHTML=tabsHTML;
+
+selectTab('all');
+</script>
+</body>
+</html>
